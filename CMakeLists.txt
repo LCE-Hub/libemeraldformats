@@ -10,11 +10,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
+find_package(ZLIB REQUIRED)
+
 add_library(emerald_formats
     src/Pck.cpp
     src/Col.cpp
     src/Arc.cpp
     src/Loc.cpp
+    src/Grf.cpp
+    src/LzxXmem.cpp
 )
 add_library(EmeraldFormats::emerald_formats ALIAS emerald_formats)
 target_include_directories(emerald_formats
@@ -22,6 +26,7 @@ target_include_directories(emerald_formats
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+target_link_libraries(emerald_formats PUBLIC ZLIB::ZLIB)
 
 install(TARGETS emerald_formats
     EXPORT EmeraldFormatsTargets

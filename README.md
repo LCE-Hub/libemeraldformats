@@ -2,7 +2,7 @@
 
 C++ library for reading and writing 4J Studios Legacy Console Edition proprietary files.
 
-The library has no dependencies other than stdlib and can be used either as a subdir in another CMake project or installed as an `EmeraldFormats` package.
+The library depends on zlib and the C++ standard library, and can be used either as a subdir in another CMake project or installed as an `EmeraldFormats` package.
 
 Supported formats:
 
@@ -10,11 +10,13 @@ Supported formats:
 - COL (`.col`)
 - ARC (`.arc`)
 - LOC (`.loc`)
+- GRF (`.grf`)
 
 ## Requirements
 
 - CMake 3.16 or newer
 - A C++20 compiler
+- zlib
 
 ## Build
 
@@ -158,6 +160,36 @@ int main() {
 }
 ```
 
+
+## GRF Example
+
+```cpp
+#include <Formats/Grf.hpp>
+#include <fstream>
+#include <iterator>
+int main() {
+  std::ifstream input("game_rules.grf", std::ios::binary);
+  std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+  const std::optional<emerald::formats::GrfFile> grf = emerald::formats::parse_grf(bytes);
+  if (!grf.has_value()) {
+    return 1;
+  }
+
+  for (const emerald::formats::GrfFileEntry &entry : grf->files) {
+    //neo: this gives you entry.filename and entry.data
+  }
+
+  for (const emerald::formats::GrfNode &node : grf->root.children) {
+    //neo: this gives you node.name, node.parameters and node.children
+    for (const emerald::formats::GrfParameter &param : node.parameters) {
+      //neo: this gives param.name and param.value
+    }
+  }
+
+  const std::vector<std::uint8_t> output = emerald::formats::serialize_grf(*grf);
+  return output.empty() ? 1 : 0;
+}
+```
 ## License
 
 libemeraldformats is licensed under the [GNU Lesser General Public License v2.1 (LGPL-2.1)](LICENSE).
