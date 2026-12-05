@@ -13,6 +13,8 @@ include(CMakePackageConfigHelpers)
 add_library(emerald_formats
     src/Pck.cpp
     src/Col.cpp
+    src/Arc.cpp
+    src/Loc.cpp
 )
 add_library(EmeraldFormats::emerald_formats ALIAS emerald_formats)
 target_include_directories(emerald_formats

@@ -4,6 +4,13 @@ C++ library for reading and writing 4J Studios Legacy Console Edition proprietar
 
 The library has no dependencies other than stdlib and can be used either as a subdir in another CMake project or installed as an `EmeraldFormats` package.
 
+Supported formats:
+
+- PCK (`.pck`)
+- COL (`.col`)
+- ARC (`.arc`)
+- LOC (`.loc`)
+
 ## Requirements
 
 - CMake 3.16 or newer
@@ -98,6 +105,55 @@ int main() {
   }
 
   const std::vector<std::uint8_t> output = emerald::formats::serialize_col(*col);
+  return output.empty() ? 1 : 0;
+}
+```
+
+## ARC Example
+
+```cpp
+#include <Formats/Arc.hpp>
+#include <fstream>
+#include <iterator>
+int main() {
+  std::ifstream input("MediaWindows64.arc", std::ios::binary);
+  std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+  const std::optional<emerald::formats::ArcFile> arc = emerald::formats::parse_arc(bytes);
+  if (!arc.has_value()) {
+    return 1;
+  }
+
+  for (const emerald::formats::ArcEntry &entry : arc->entries) {
+    //neo: this gives you entry.filename, entry.compressed and entry.data
+  }
+
+  const std::vector<std::uint8_t> output = emerald::formats::serialize_arc(*arc);
+  return output.empty() ? 1 : 0;
+}
+```
+
+## LOC Example
+
+```cpp
+#include <Formats/Loc.hpp>
+#include <fstream>
+#include <iterator>
+int main() {
+  std::ifstream input("languages.loc", std::ios::binary);
+  std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+  const std::optional<emerald::formats::LocFile> loc = emerald::formats::parse_loc(bytes);
+  if (!loc.has_value()) {
+    return 1;
+  }
+
+  for (const emerald::formats::LocLanguage &language : loc->languages) {
+    //neo: this gives you language.id, language.is_static and language.strings
+    for (const emerald::formats::LocString &entry : language.strings) {
+      //neo: this gives entry.key and entry.value
+    }
+  }
+
+  const std::vector<std::uint8_t> output = emerald::formats::serialize_loc(*loc);
   return output.empty() ? 1 : 0;
 }
 ```
